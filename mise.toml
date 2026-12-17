@@ -1,0 +1,25 @@
+[tools]
+rust = { version = "stable", components = "clippy,rustfmt" }
+
+[tasks.check]
+description = "Type-check all targets"
+run = "cargo check --all-targets"
+
+[tasks.test]
+description = "Run unit and integration tests"
+run = "cargo test"
+
+[tasks.lint]
+description = "Verify formatting and run clippy"
+run = [
+    "cargo fmt --all -- --check",
+    "cargo clippy --all-targets -- -D warnings",
+]
+
+[tasks.fmt]
+description = "Format Rust source files"
+run = "cargo fmt --all"
+
+[tasks.build]
+description = "Build optimized release binary"
+run = "cargo build --release"
