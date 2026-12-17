@@ -39,6 +39,11 @@ It monitors wireless peripheral batteries (and optionally system batteries) via 
    - Use SNI `Status` cleanly (`Active`, `Passive` for auto-hide when no matching devices are connected, `NeedsAttention` for low battery).
    - Keep the SNI `ToolTip` clear and readable, listing every active matching device with its name/alias, percentage, and charging state.
 
+5. **Easy single copy/paste user install (no root required)**
+   - Ship a clean `systemd --user` service unit (`bat-tray-plasma.service`) and a single-command user-level installer (`scripts/install.sh`) that installs the binary to `~/.local/bin/bat-tray-plasma`, writes the unit to `~/.config/systemd/user/bat-tray-plasma.service`, and runs `systemctl --user daemon-reload && systemctl --user enable --now bat-tray-plasma.service`.
+   - The installer should support both grabbing a prebuilt GitHub Release binary (when available) and falling back to a local `cargo build --release` when run from a clone, plus an `--uninstall` flag for clean removal.
+   - Wire `mise run install` / `mise run uninstall` to this flow and include a GitHub Actions workflow to run tests/lints and publish release binaries on tags.
+
 ## Development Environment
 
 This repo uses **`mise`** (`mise.toml`) to manage the Rust toolchain and common tasks:

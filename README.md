@@ -24,6 +24,7 @@ Initial repository scaffold — Rust implementation coming next.
 - **Tray icon + hover overview:** See live battery status directly on the tray icon (percentage badge, ring, or native Plasma theme icon) and hover to view **all** connected wireless devices at once.
 - **Native tray settings backed by TOML:** Toggle display mode (lowest battery / pinned device / per-device icons), icon style, hidden devices, auto-hide when empty, and low-battery warnings directly from the tray menu—all persisted to `~/.config/bat-tray-plasma/config.toml`.
 - **Safe & portable:** Runs as an isolated `systemd --user` service using standard `org.kde.StatusNotifierItem` + `DBusMenu` (cannot freeze `plasmashell`; works on KDE Plasma, XFCE, GNOME with AppIndicator, Waybar, etc.).
+- **One-command user install:** Copy/paste user-level installer (no `sudo` required) into `~/.local/bin` + `systemd --user` service, with clean uninstall.
 
 ## Development Setup
 
