@@ -35,7 +35,7 @@ It monitors wireless peripheral batteries (and optionally system batteries) via 
    - Support opening `config.toml` via `xdg-open` and live reloading from the menu (and `SIGHUP` if implemented).
 
 4. **HiDPI-clean tray icons**
-   - Support standard icon-theme icons (`IconName`) as well as dynamic pure-Rust ARGB32 big-endian `IconPixmap` rendering (e.g. 32×32 and 64×64) for crisp `%` badges/rings on both 1× and 2× Plasma panels.
+   - Support standard icon-theme icons (`IconName` / `OverlayIconName` for native battery-level and device-class icons like mouse, keyboard, headset, gamepad) as well as dynamic pure-Rust ARGB32 big-endian `IconPixmap` rendering (32×32 and 64×64) for crisp `%` badges/numbers/rings on both 1× and 2× Plasma panels—rendered only on UPower events with zero extra crate dependencies.
    - Use SNI `Status` cleanly (`Active`, `Passive` for auto-hide when no matching devices are connected, `NeedsAttention` for low battery).
    - Keep the SNI `ToolTip` clear and readable, listing every active matching device with its name/alias, percentage, and charging state.
 
@@ -59,7 +59,7 @@ mise run build
 
 ## Coding & Testing Conventions
 
-- Keep pure domain logic (TOML config parsing/defaults/saving, UPower device model/filtering/sorting, tooltip formatting, low-battery state machine, ARGB32 icon rendering) decoupled from live D-Bus I/O so `cargo test` runs completely offline without requiring a desktop session or physical hardware.
+- Keep pure domain logic (TOML config parsing/defaults/saving, UPower device model/filtering/sorting, tooltip formatting, low-battery state machine, icon theme mapping and ARGB32 rendering) decoupled from live D-Bus I/O so `cargo test` runs completely offline without requiring a desktop session or physical hardware.
 - Keep `cargo fmt --all -- --check` and `cargo clippy --all-targets -- -D warnings` passing cleanly with zero warnings before committing.
 - Prefer small, focused modules and minimal crate dependencies.
 - Verify real-world behavior on KDE Plasma 6 (tray icon visibility, hover tooltip rendering, DBusMenu toggles persisting to `config.toml`, device disconnect/reconnect, idle RSS/CPU) when making user-facing changes.

@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-linux-x86_64:
+    name: Build x86_64-unknown-linux-gnu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Package release archive
+        run: |
+          stage="bat-tray-plasma-x86_64-unknown-linux-gnu"
+          mkdir -p "$stage/packaging"
+          cp target/x86_64-unknown-linux-gnu/release/bat-tray-plasma "$stage/"
+          cp packaging/bat-tray-plasma.service "$stage/packaging/"
+          cp README.md LICENSE "$stage/"
+          tar -czf "${stage}.tar.gz" "$stage"
+          sha256sum "${stage}.tar.gz" > "${stage}.tar.gz.sha256"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            bat-tray-plasma-x86_64-unknown-linux-gnu.tar.gz
+            bat-tray-plasma-x86_64-unknown-linux-gnu.tar.gz.sha256

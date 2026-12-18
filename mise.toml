@@ -23,3 +23,11 @@ run = "cargo fmt --all"
 [tasks.build]
 description = "Build optimized release binary"
 run = "cargo build --release"
+
+[tasks.install]
+description = "Build and install user binary and systemd user service"
+run = "./scripts/install.sh --from-source"
+
+[tasks.uninstall]
+description = "Stop service and remove installed user binary and unit"
+run = "./scripts/install.sh --uninstall"
