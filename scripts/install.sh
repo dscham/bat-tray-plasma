@@ -165,10 +165,19 @@ trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 INSTALLED_FROM=""
 
 if [ "$FROM_SOURCE" -eq 0 ] && [ -n "$TARGET" ]; then
-    TARBALL_URL="https://github.com/$REPO/releases/latest/download/${BINARY_NAME}-${TARGET}.tar.gz"
-    TARBALL_PATH="$TMP_DIR/release.tar.gz"
+    ARCHIVE_NAME="${BINARY_NAME}-${TARGET}.tar.gz"
+    TARBALL_URL="https://github.com/$REPO/releases/latest/download/${ARCHIVE_NAME}"
+    TARBALL_PATH="$TMP_DIR/${ARCHIVE_NAME}"
+    CHECKSUM_PATH="$TMP_DIR/${ARCHIVE_NAME}.sha256"
     printf 'Checking for prebuilt release (%s)...\n' "$TARGET"
     if download_file "$TARBALL_URL" "$TARBALL_PATH" 2>/dev/null; then
+        if command -v sha256sum >/dev/null 2>&1 && download_file "${TARBALL_URL}.sha256" "$CHECKSUM_PATH" 2>/dev/null; then
+            if ! (cd "$TMP_DIR" && sha256sum -c "$CHECKSUM_PATH" >/dev/null 2>&1); then
+                printf 'Error: SHA-256 checksum verification failed for %s\n' "$ARCHIVE_NAME" >&2
+                exit 1
+            fi
+            printf 'Verified SHA-256 checksum for %s.\n' "$ARCHIVE_NAME"
+        fi
         if tar -xzf "$TARBALL_PATH" -C "$TMP_DIR" 2>/dev/null; then
             BIN_CANDIDATE="$(find "$TMP_DIR" -maxdepth 3 -type f -name "$BINARY_NAME" | head -n 1 || true)"
             if [ -n "$BIN_CANDIDATE" ] && [ -f "$BIN_CANDIDATE" ]; then
